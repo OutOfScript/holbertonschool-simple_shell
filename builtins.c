@@ -40,12 +40,12 @@ builtin_t *find_builtin(char **args)
 	builtin_t *builtin = get_builtins();
 
 	/* env with arguments is the program /usr/bin/env */
-	if (strcmp(args[0], "env") == 0 && args[1] != NULL)
+	if (_strcmp(args[0], "env") == 0 && args[1] != NULL)
 		return (NULL);
 
 	for (; builtin->name != NULL; builtin++)
 	{
-		if (strcmp(args[0], builtin->name) == 0)
+		if (_strcmp(args[0], builtin->name) == 0)
 			return (builtin);
 	}
 	return (NULL);
@@ -110,7 +110,7 @@ int builtin_help(shell_t *shell, char **args)
 
 	for (; builtin->name != NULL; builtin++)
 	{
-		if (strcmp(args[1], builtin->name) == 0)
+		if (_strcmp(args[1], builtin->name) == 0)
 		{
 			printf("%s: %s\n    %s\n", builtin->name,
 			       builtin->usage, builtin->about);

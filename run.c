@@ -13,13 +13,13 @@ int run_alias(shell_t *shell, char *text)
 	char *new;
 	size_t len;
 
-	text += strspn(text, BLANKS);
-	len = strcspn(text, BLANKS);
+	text += count_in(text, BLANKS);
+	len = count_until(text, BLANKS);
 	alias = find_alias(shell, text, len);
 	if (alias == NULL || alias->used)
 		return (0);
 
-	new = malloc(strlen(alias->value) + strlen(text + len) + 1);
+	new = malloc(_strlen(alias->value) + _strlen(text + len) + 1);
 	if (new == NULL)
 		return (0);
 	sprintf(new, "%s%s", alias->value, text + len);

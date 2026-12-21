@@ -46,7 +46,7 @@ void remove_comment(char *text)
 		else if (text[i] == '\'' || text[i] == '"')
 			quote = text[i];
 		else if (text[i] == '#' &&
-			 (i == 0 || strchr(BLANKS ";&|", text[i - 1]) != NULL))
+			 (i == 0 || is_in(text[i - 1], BLANKS ";&|")))
 		{
 			text[i] = '\0';
 			break;
@@ -64,11 +64,12 @@ void remove_comment(char *text)
  */
 int syntax_error(shell_t *shell, char *text, int len)
 {
-	fprintf(stderr, "%s: %d: Syntax error: ", shell->name, shell->count);
 	if (len == 0)
-		fprintf(stderr, "end of file unexpected\n");
+		fprintf(stderr, "%s: %d: Syntax error: end of file unexpected\n",
+			shell->name, shell->count);
 	else
-		fprintf(stderr, "\"%.*s\" unexpected\n", len, text);
+		fprintf(stderr, "%s: %d: Syntax error: \"%.*s\" unexpected\n",
+			shell->name, shell->count, len, text);
 
 	shell->status = 2;
 	if (!shell->interactive)
@@ -91,7 +92,7 @@ int check_syntax(shell_t *shell, char *text)
 	while (1)
 	{
 		operator = find_operator(text);
-		text += strspn(text, BLANKS);
+		text += count_in(text, BLANKS);
 
 		if (*operator == '\0')
 		{

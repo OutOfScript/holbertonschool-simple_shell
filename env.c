@@ -8,12 +8,12 @@
  */
 int find_env(char *name)
 {
-	size_t len = strlen(name);
+	size_t len = _strlen(name);
 	int i;
 
 	for (i = 0; environ[i] != NULL; i++)
 	{
-		if (strncmp(environ[i], name, len) == 0 && environ[i][len] == '=')
+		if (_strncmp(environ[i], name, len) == 0 && environ[i][len] == '=')
 			break;
 	}
 	return (i);
@@ -31,7 +31,7 @@ char *get_env(char *name)
 
 	if (variable == NULL)
 		return (NULL);
-	return (variable + strlen(name) + 1);
+	return (variable + _strlen(name) + 1);
 }
 
 /**
@@ -46,7 +46,7 @@ int set_env(char *name, char *value)
 	int i = find_env(name);
 	char *variable, **new;
 
-	variable = malloc(strlen(name) + strlen(value) + 2);
+	variable = malloc(_strlen(name) + _strlen(value) + 2);
 	if (variable == NULL)
 		return (-1);
 	sprintf(variable, "%s=%s", name, value);
@@ -89,7 +89,7 @@ int copy_env(void)
 
 	for (i = 0; i < count; i++)
 	{
-		copy[i] = strdup(environ[i]);
+		copy[i] = _strdup(environ[i]);
 		if (copy[i] == NULL)
 		{
 			while (i > 0)

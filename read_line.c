@@ -16,7 +16,7 @@ void *resize(void *old, size_t old_size, size_t new_size)
 		return (NULL);
 
 	if (old != NULL)
-		memcpy(new, old, old_size);
+		copy_chars(new, old, old_size);
 	free(old);
 	return (new);
 }

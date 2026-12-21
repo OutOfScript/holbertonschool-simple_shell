@@ -15,8 +15,8 @@ char *search_path(char *command)
 
 	while (dir != NULL)
 	{
-		len = strcspn(dir, ":");
-		full = malloc(len + strlen(command) + 3);
+		len = count_until(dir, ":");
+		full = malloc(len + _strlen(command) + 3);
 		if (full == NULL)
 			return (NULL);
 
@@ -31,9 +31,8 @@ char *search_path(char *command)
 			return (full);
 		free(full);
 
-		dir = strchr(dir, ':');
-		if (dir != NULL)
-			dir++;
+		/* go to the next directory, after the ':' */
+		dir = (dir[len] == ':') ? dir + len + 1 : NULL;
 	}
 	return (NULL);
 }
@@ -48,11 +47,11 @@ char *find_command(char *command)
 {
 	struct stat st;
 
-	if (strchr(command, '/') == NULL)
+	if (!is_in('/', command))
 		return (search_path(command));
 
 	if (stat(command, &st) == 0)
-		return (strdup(command));
+		return (_strdup(command));
 
 	return (NULL);
 }

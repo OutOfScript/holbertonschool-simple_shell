@@ -3,7 +3,6 @@
 
 #include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
 #include <unistd.h>
 #include <signal.h>
 #include <fcntl.h>
@@ -102,6 +101,18 @@ typedef struct buffer_s
 	size_t len;
 	size_t size;
 } buffer_t;
+
+/* strings.c */
+size_t _strlen(char *s);
+int _strcmp(char *a, char *b);
+int _strncmp(char *a, char *b, size_t n);
+char *_strdup(char *s);
+void copy_chars(char *to, char *from, size_t n);
+
+/* search.c */
+int is_in(char c, char *list);
+size_t count_in(char *s, char *list);
+size_t count_until(char *s, char *list);
 
 /* read_line.c */
 void *resize(void *old, size_t old_size, size_t new_size);

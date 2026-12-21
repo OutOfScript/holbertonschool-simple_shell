@@ -12,7 +12,7 @@ char **split_line(char *line)
 	int i, words = 0, in_word = 0;
 
 	/* n characters hold at most n / 2 + 1 words, plus the final NULL */
-	args = malloc(sizeof(char *) * (strlen(line) / 2 + 2));
+	args = malloc(sizeof(char *) * (_strlen(line) / 2 + 2));
 	if (args == NULL)
 		return (NULL);
 

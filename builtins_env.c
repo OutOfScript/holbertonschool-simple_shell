@@ -32,7 +32,7 @@ int builtin_setenv(shell_t *shell, char **args)
 		print_error(shell, "setenv", "Usage: setenv VARIABLE VALUE");
 		return (1);
 	}
-	if (args[1][0] == '\0' || strchr(args[1], '=') != NULL)
+	if (args[1][0] == '\0' || is_in('=', args[1]))
 	{
 		print_error(shell, "setenv", "Invalid variable name");
 		return (1);
@@ -61,7 +61,7 @@ int builtin_unsetenv(shell_t *shell, char **args)
 		print_error(shell, "unsetenv", "Usage: unsetenv VARIABLE");
 		return (1);
 	}
-	if (args[1][0] == '\0' || strchr(args[1], '=') != NULL)
+	if (args[1][0] == '\0' || is_in('=', args[1]))
 	{
 		print_error(shell, "unsetenv", "Invalid variable name");
 		return (1);
@@ -85,7 +85,7 @@ int builtin_cd(shell_t *shell, char **args)
 {
 	char old[PATH_MAX], new[PATH_MAX];
 	char *dir = args[1];
-	int go_back = (dir != NULL && strcmp(dir, "-") == 0);
+	int go_back = (dir != NULL && _strcmp(dir, "-") == 0);
 
 	if (dir == NULL)
 		dir = get_env("HOME");

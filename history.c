@@ -13,7 +13,7 @@ char *history_path(void)
 	if (home == NULL)
 		return (NULL);
 
-	path = malloc(strlen(home) + strlen(HISTORY_FILE) + 2);
+	path = malloc(_strlen(home) + _strlen(HISTORY_FILE) + 2);
 	if (path != NULL)
 		sprintf(path, "%s/%s", home, HISTORY_FILE);
 	return (path);
@@ -57,20 +57,20 @@ void add_history(shell_t *shell, char *line)
 {
 	history_t *new;
 
-	if (line[strspn(line, BLANKS)] == '\0')
+	if (line[count_in(line, BLANKS)] == '\0')
 		return;
 
 	new = malloc(sizeof(history_t));
 	if (new == NULL)
 		return;
 	new->next = NULL;
-	new->line = strdup(line);
+	new->line = _strdup(line);
 	if (new->line == NULL)
 	{
 		free(new);
 		return;
 	}
-	new->line[strcspn(new->line, "\n")] = '\0';
+	new->line[count_until(new->line, "\n")] = '\0';
 
 	if (shell->history == NULL)
 		shell->history = new;
@@ -121,7 +121,7 @@ void save_history(shell_t *shell)
 		if (fd != -1)
 		{
 			write(fd, shell->history->line,
-			      strlen(shell->history->line));
+			      _strlen(shell->history->line));
 			write(fd, "\n", 1);
 		}
 		free(shell->history->line);

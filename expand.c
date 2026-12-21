@@ -50,7 +50,7 @@ void add_value(buffer_t *buffer, char *value, char quote)
 
 	for (i = 0; value != NULL && value[i] != '\0'; i++)
 	{
-		if (quote == '\0' && strchr(BLANKS, value[i]) != NULL)
+		if (quote == '\0' && is_in(value[i], BLANKS))
 			add_char(buffer, WORD_END);
 		else
 			add_char(buffer, value[i]);
@@ -90,7 +90,7 @@ int add_variable(shell_t *shell, buffer_t *buffer, char *text, char quote)
 	name = malloc(len + 1);
 	if (name == NULL)
 		return (len);
-	memcpy(name, text, len);
+	copy_chars(name, text, len);
 	name[len] = '\0';
 	add_value(buffer, get_env(name), quote);
 	free(name);
@@ -125,7 +125,7 @@ char *expand_line(shell_t *shell, char *text)
 		}
 		else if (text[i] == '$' && quote != '\'')
 			i += add_variable(shell, &buffer, text + i + 1, quote);
-		else if (quote == '\0' && strchr(BLANKS, text[i]) != NULL)
+		else if (quote == '\0' && is_in(text[i], BLANKS))
 			add_char(&buffer, WORD_END);
 		else
 			add_char(&buffer, text[i]);

@@ -16,7 +16,7 @@ Interactive mode:
 $ ./hsh
 ($) /bin/ls
 AUTHORS    alias.c     builtins_env.c  execute.c  history.c  main.c              operators.c  path.c       run.c
-README.md  builtins.c  env.c           expand.c   hsh        man_1_simple_shell  parse.c      read_line.c  shell.h
+README.md  builtins.c  env.c           expand.c   hsh        man_1_simple_shell  parse.c      read_line.c  search.c  shell.h  strings.c
 ($) exit
 $
 ```
@@ -91,6 +91,7 @@ The history is saved in `$HOME/.simple_shell_history` on exit. The number of the
 | `env.c` | Reads and changes the environment |
 | `builtins.c` | List of built-ins, `exit` and `help` |
 | `builtins_env.c` | `env`, `setenv`, `unsetenv` and `cd` |
+| `strings.c`, `search.c` | String functions, instead of `string.h` |
 | `alias.c` | `alias` |
 | `history.c` | `history` and its file |
 | `shell.h` | Header file with the structures and the prototypes |

@@ -7,7 +7,7 @@
 void handle_sigint(int sig)
 {
 	(void)sig;
-	write(STDOUT_FILENO, "\n" PROMPT, strlen(PROMPT) + 1);
+	write(STDOUT_FILENO, "\n" PROMPT, _strlen(PROMPT) + 1);
 }
 
 /**
@@ -56,7 +56,7 @@ void run_shell(shell_t *shell, int fd)
 		if (shell->interactive)
 		{
 			signal(SIGINT, handle_sigint);
-			write(STDOUT_FILENO, PROMPT, strlen(PROMPT));
+			write(STDOUT_FILENO, PROMPT, _strlen(PROMPT));
 		}
 
 		if (read_line(&line, &size, fd) == -1)
@@ -93,8 +93,13 @@ int main(int argc, char **argv)
 	if (copy_env() == -1)
 		return (1);
 
-	memset(&shell, 0, sizeof(shell));
 	shell.name = argv[0];
+	shell.count = 0;
+	shell.status = 0;
+	shell.aliases = NULL;
+	shell.history = NULL;
+	shell.history_end = NULL;
+	shell.history_start = 0;
 	shell.running = 1;
 	shell.interactive = isatty(fd);
 

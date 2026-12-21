@@ -14,8 +14,8 @@ alias_t *find_alias(shell_t *shell, char *name, size_t len)
 
 	for (alias = shell->aliases; alias != NULL; alias = alias->next)
 	{
-		if (strlen(alias->name) == len &&
-		    strncmp(alias->name, name, len) == 0)
+		if (_strlen(alias->name) == len &&
+		    _strncmp(alias->name, name, len) == 0)
 			break;
 	}
 	return (alias);
@@ -32,7 +32,7 @@ alias_t *find_alias(shell_t *shell, char *name, size_t len)
 int set_alias(shell_t *shell, char *text, size_t len)
 {
 	alias_t *alias = find_alias(shell, text, len), **last;
-	char *value = strdup(text + len + 1);
+	char *value = _strdup(text + len + 1);
 
 	if (value == NULL)
 		return (1);
@@ -52,7 +52,7 @@ int set_alias(shell_t *shell, char *text, size_t len)
 		free(value);
 		return (1);
 	}
-	memcpy(alias->name, text, len);
+	copy_chars(alias->name, text, len);
 	alias->name[len] = '\0';
 	alias->value = value;
 	alias->used = 0;
@@ -87,14 +87,14 @@ int builtin_alias(shell_t *shell, char **args)
 
 	for (i = 1; args[i] != NULL; i++)
 	{
-		len = strcspn(args[i], "=");
+		len = count_until(args[i], "=");
 		if (len > 0 && args[i][len] == '=')
 		{
 			status |= set_alias(shell, args[i], len);
 			continue;
 		}
 
-		alias = find_alias(shell, args[i], strlen(args[i]));
+		alias = find_alias(shell, args[i], _strlen(args[i]));
 		if (alias != NULL)
 			printf("%s='%s'\n", alias->name, alias->value);
 		else
