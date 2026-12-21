@@ -1,0 +1,74 @@
+.TH SIMPLE_SHELL 1 "December 2026" "1.0" "Simple Shell Manual"
+.SH NAME
+hsh \- simple UNIX command line interpreter
+.SH SYNOPSIS
+.B ./hsh
+.SH DESCRIPTION
+.B hsh
+reads command lines from the standard input and executes them.
+If the standard input is a terminal, it displays a prompt and waits for a
+command. Otherwise it reads the commands from the pipe or the file until the
+end, without a prompt.
+.PP
+Each line contains one command followed by its arguments, separated by spaces
+or tabs. If the command contains a slash, it is used as a path. Otherwise it is
+searched for in the directories listed in the
+.B PATH
+variable.
+.SH BUILT-INS
+.TP
+.B exit
+Exits the shell with the status of the last command.
+.TP
+.B env
+Prints the current environment.
+.SH SIGNALS
+.TP
+.B Ctrl+C
+Stops the running program, but does not exit the shell.
+.TP
+.B Ctrl+D
+End of file, exits the shell.
+.SH ENVIRONMENT
+.TP
+.B PATH
+List of directories, separated by colons, where commands are searched for.
+.SH EXIT STATUS
+The shell returns the status of the last command executed.
+.TP
+.B 0
+Success.
+.TP
+.B 126
+The command was found but could not be executed.
+.TP
+.B 127
+The command was not found.
+.TP
+.B 128+n
+The command was stopped by signal n.
+.SH EXAMPLES
+Interactive mode:
+.PP
+.nf
+$ ./hsh
+($) ls \-l /tmp
+($) exit
+.fi
+.PP
+Non-interactive mode:
+.PP
+.nf
+$ echo "/bin/ls" | ./hsh
+.fi
+.SH LIMITATIONS
+Pipes, redirections, semicolons, quotes, variables and wildcards are not
+supported.
+.SH SEE ALSO
+.BR sh (1),
+.BR execve (2),
+.BR fork (2),
+.BR wait (2),
+.BR environ (7)
+.SH AUTHOR
+Lama Althubyani
