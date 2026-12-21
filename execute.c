@@ -2,14 +2,14 @@
 
 /**
  * print_error - prints an error the same way sh does
- * @name: the name of the shell (argv[0])
- * @count: the number of the current line
+ * @shell: the state of the shell
  * @command: the command that failed
  * @message: the reason
  */
-void print_error(char *name, int count, char *command, char *message)
+void print_error(shell_t *shell, char *command, char *message)
 {
-	fprintf(stderr, "%s: %d: %s: %s\n", name, count, command, message);
+	fprintf(stderr, "%s: %d: %s: %s\n",
+		shell->name, shell->count, command, message);
 }
 
 /**
@@ -46,13 +46,12 @@ int run_program(char *path, char **args)
 
 /**
  * execute - finds a command and runs it
+ * @shell: the state of the shell
  * @args: the words of the command line
- * @name: the name of the shell (argv[0])
- * @count: the number of the current line
  *
  * Return: the exit status of the command
  */
-int execute(char **args, char *name, int count)
+int execute(shell_t *shell, char **args)
 {
 	char *path;
 	struct stat st;
@@ -62,14 +61,14 @@ int execute(char **args, char *name, int count)
 	path = find_command(args[0]);
 	if (path == NULL)
 	{
-		print_error(name, count, args[0], "not found");
+		print_error(shell, args[0], "not found");
 		return (127);
 	}
 
 	if (stat(path, &st) == -1 || S_ISDIR(st.st_mode) ||
 	    access(path, X_OK) == -1)
 	{
-		print_error(name, count, args[0], "Permission denied");
+		print_error(shell, args[0], "Permission denied");
 		status = 126;
 	}
 	else

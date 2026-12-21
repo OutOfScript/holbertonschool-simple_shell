@@ -3,6 +3,7 @@
 hsh \- simple UNIX command line interpreter
 .SH SYNOPSIS
 .B ./hsh
+[\fIfile\fR]
 .SH DESCRIPTION
 .B hsh
 reads command lines from the standard input and executes them.
@@ -10,18 +11,65 @@ If the standard input is a terminal, it displays a prompt and waits for a
 command. Otherwise it reads the commands from the pipe or the file until the
 end, without a prompt.
 .PP
-Each line contains one command followed by its arguments, separated by spaces
-or tabs. If the command contains a slash, it is used as a path. Otherwise it is
+If a
+.I file
+is given, the commands are read from it instead of the standard input.
+.PP
+A command is followed by its arguments, separated by spaces or tabs. If the command contains a slash, it is used as a path. Otherwise it is
 searched for in the directories listed in the
 .B PATH
 variable.
+.PP
+The text after a # that starts a word is a comment. Spaces and operators inside
+single or double quotes are not special.
+.SH OPERATORS
+.TP
+.B ;
+Runs the next command after the previous one.
+.TP
+.B &&
+Runs the next command only if the previous one succeeded.
+.TP
+.B ||
+Runs the next command only if the previous one failed.
+.SH VARIABLES
+They are replaced everywhere, except inside single quotes.
+.TP
+.B $NAME
+The value of the environment variable NAME.
+.TP
+.B $?
+The status of the last command.
+.TP
+.B $$
+The process ID of the shell.
 .SH BUILT-INS
 .TP
-.B exit
-Exits the shell with the status of the last command.
+.B alias \fR[\fIname\fR[='\fIvalue\fR'] ...]
+Defines an alias for each name that has a value, and prints the others. Without
+arguments, prints all the aliases.
+.TP
+.B cd \fR[\fIdirectory\fR]
+Changes the current directory and updates PWD. The default is $HOME, and \- is
+the previous directory.
 .TP
 .B env
 Prints the current environment.
+.TP
+.B exit \fR[\fIstatus\fR]
+Exits the shell. The default is the status of the last command.
+.TP
+.B help \fR[\fIbuiltin\fR]
+Prints information about the built-ins.
+.TP
+.B history
+Prints the command lines with their numbers.
+.TP
+.B setenv \fIvariable value\fR
+Adds an environment variable or changes its value.
+.TP
+.B unsetenv \fIvariable\fR
+Removes an environment variable.
 .SH SIGNALS
 .TP
 .B Ctrl+C
@@ -33,17 +81,30 @@ End of file, exits the shell.
 .TP
 .B PATH
 List of directories, separated by colons, where commands are searched for.
+.TP
+.B HOME
+Default directory of cd, and directory of the history file.
+.TP
+.B PWD, OLDPWD
+Current and previous directories, updated by cd.
+.SH FILES
+.TP
+.I $HOME/.simple_shell_history
+The history, saved on exit.
 .SH EXIT STATUS
 The shell returns the status of the last command executed.
 .TP
 .B 0
 Success.
 .TP
+.B 2
+Syntax error, or wrong argument of exit or cd.
+.TP
 .B 126
 The command was found but could not be executed.
 .TP
 .B 127
-The command was not found.
+The command was not found, or the file could not be opened.
 .TP
 .B 128+n
 The command was stopped by signal n.
@@ -62,8 +123,8 @@ Non-interactive mode:
 $ echo "/bin/ls" | ./hsh
 .fi
 .SH LIMITATIONS
-Pipes, redirections, semicolons, quotes, variables and wildcards are not
-supported.
+Pipes, redirections, wildcards and backslashes are not supported, and a command
+cannot continue on the next line.
 .SH SEE ALSO
 .BR sh (1),
 .BR execve (2),

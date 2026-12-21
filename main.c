@@ -21,77 +21,90 @@ void handle_running(int sig)
 }
 
 /**
- * process_line - runs one command line
- * @line: the line to run
- * @name: the name of the shell (argv[0])
- * @count: the number of the line
- * @status: the status of the last command, updated here
+ * open_input - opens the file that contains the commands
+ * @argc: number of arguments
+ * @argv: the arguments, argv[1] is the file
  *
- * Return: 0 if the shell must stop, 1 otherwise
+ * Return: the file descriptor to read from, or -1 on failure
  */
-int process_line(char *line, char *name, int count, int *status)
+int open_input(int argc, char **argv)
 {
-	char **args;
-	int keep_going = 1;
+	int fd;
 
-	args = split_line(line);
-	if (args == NULL)
-		return (0);
+	if (argc < 2)
+		return (STDIN_FILENO);
 
-	if (args[0] != NULL)
+	/* the programs run by the shell must not get this descriptor */
+	fd = open(argv[1], O_RDONLY | O_CLOEXEC);
+	if (fd == -1)
+		fprintf(stderr, "%s: 0: Can't open %s\n", argv[0], argv[1]);
+	return (fd);
+}
+
+/**
+ * run_shell - reads and runs the lines until the end
+ * @shell: the state of the shell
+ * @fd: the file descriptor to read from
+ */
+void run_shell(shell_t *shell, int fd)
+{
+	char *line = NULL;
+	size_t size = 0;
+
+	while (shell->running)
 	{
-		if (is_exit(args))
-			keep_going = 0;
-		else if (is_env(args))
+		if (shell->interactive)
 		{
-			print_env();
-			*status = 0;
+			signal(SIGINT, handle_sigint);
+			write(STDOUT_FILENO, PROMPT, strlen(PROMPT));
 		}
-		else
-			*status = execute(args, name, count);
-	}
 
-	free(args);
-	return (keep_going);
+		if (read_line(&line, &size, fd) == -1)
+		{
+			if (shell->interactive)
+				write(STDOUT_FILENO, "\n", 1);
+			break;
+		}
+
+		/* while a program runs, Ctrl+C must only stop that program */
+		if (shell->interactive)
+			signal(SIGINT, handle_running);
+		shell->count++;
+		add_history(shell, line);
+		run_text(shell, line);
+	}
+	free(line);
 }
 
 /**
  * main - simple UNIX command line interpreter
- * @argc: number of arguments (unused)
+ * @argc: number of arguments
  * @argv: the arguments, argv[0] is used in error messages
  *
  * Return: the status of the last command
  */
 int main(int argc, char **argv)
 {
-	char *line = NULL;
-	size_t size = 0;
-	int count = 0, status = 0, keep_going = 1;
-	int interactive = isatty(STDIN_FILENO);
+	shell_t shell;
+	int fd = open_input(argc, argv);
 
-	(void)argc;
-	while (keep_going)
-	{
-		if (interactive)
-		{
-			signal(SIGINT, handle_sigint);
-			write(STDOUT_FILENO, PROMPT, strlen(PROMPT));
-		}
+	if (fd == -1)
+		return (127);
+	if (copy_env() == -1)
+		return (1);
 
-		if (getline(&line, &size, stdin) == -1)
-		{
-			if (interactive)
-				write(STDOUT_FILENO, "\n", 1);
-			break;
-		}
+	memset(&shell, 0, sizeof(shell));
+	shell.name = argv[0];
+	shell.running = 1;
+	shell.interactive = isatty(fd);
 
-		/* while a program runs, Ctrl+C must only stop that program */
-		if (interactive)
-			signal(SIGINT, handle_running);
-		count++;
-		keep_going = process_line(line, argv[0], count, &status);
-	}
+	load_history(&shell);
+	run_shell(&shell, fd);
+	save_history(&shell);
 
-	free(line);
-	return (status);
+	free_aliases(&shell);
+	free_env();
+	if (fd != STDIN_FILENO)
+		close(fd);
+	return (shell.status);
 }

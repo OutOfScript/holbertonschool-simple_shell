@@ -1,23 +1,6 @@
 #include "shell.h"
 
 /**
- * get_path - finds the value of PATH in the environment
- *
- * Return: the value of PATH, or NULL if it is not set
- */
-char *get_path(void)
-{
-	int i;
-
-	for (i = 0; environ[i] != NULL; i++)
-	{
-		if (strncmp(environ[i], "PATH=", 5) == 0)
-			return (environ[i] + 5);
-	}
-	return (NULL);
-}
-
-/**
  * search_path - looks for a command in every directory of PATH
  * @command: the command name
  *
@@ -25,7 +8,7 @@ char *get_path(void)
  */
 char *search_path(char *command)
 {
-	char *dir = get_path();
+	char *dir = get_env("PATH");
 	char *full;
 	struct stat st;
 	int len;
